@@ -81,7 +81,7 @@ lake build WCFScratch
 
 ## License
 
-TODO: not yet chosen. See `LICENSE`.
+MIT. See `LICENSE`.
 
 ## Citation
 

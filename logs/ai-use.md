@@ -90,3 +90,15 @@
   `#print axioms`: `'toySatisfiable' does not depend on any axioms`;
   `'conditionalConflict' does not depend on any axioms`.
 - **Rules not followed:** none known.
+
+## 2026-12-15 — P1 follow-up: MIT license
+
+- **Tool:** Claude Code (Claude desktop app, Code tab)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+- **Owner decision applied:** license the repository under MIT.
+- **Files changed:**
+  - `LICENSE`: GitHub's canonical MIT template (`gh api licenses/mit`), with
+    `[year]` = 2026 and `[fullname]` = `sangwonlee` (the git `user.name`).
+  - `README.md`: License section now says MIT.
+  - `CITATION.cff`: `license: MIT`.
+- **Rules not followed:** none known.

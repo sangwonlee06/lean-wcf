@@ -11,6 +11,6 @@ authors:
     family-names: "TODO"
 repository-code: "https://github.com/sangwonlee06/lean-wcf"
 version: "0.1.0"
-# license: TODO (SPDX identifier, once LICENSE is chosen)
+license: MIT
 # date-released: TODO (YYYY-MM-DD)
 # doi: TODO
