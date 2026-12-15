@@ -102,3 +102,14 @@
   - `README.md`: License section now says MIT.
   - `CITATION.cff`: `license: MIT`.
 - **Rules not followed:** none known.
+
+## 2026-12-15 — P1 follow-up: copyright holder and citation author
+
+- **Tool:** Claude Code (Claude desktop app, Code tab)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+- **Owner decision applied:** use "Sangwon Lee" in the license and citation.
+- **Files changed:**
+  - `LICENSE`: `Copyright (c) 2026 Sangwon Lee` (was `sangwonlee`).
+  - `CITATION.cff`: author `given-names: "Sangwon"`, `family-names: "Lee"`
+    (was TODO).
+- **Rules not followed:** none known.
