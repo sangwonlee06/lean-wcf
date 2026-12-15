@@ -1,0 +1,237 @@
+#!/usr/bin/env -S python3 -I
+"""Segment data/wcf.txt into clauses by offset.
+
+Usage:
+    scripts/segment           # write the generated files
+    scripts/segment --check   # regenerate in memory; fail if any file differs
+
+Inputs (decision records, edited by people, never generated):
+    data/boundaries.jsonl   one record per sentence start inside a section:
+                            {section, offset, anchor, split, [id], reason,
+                             unsure, review_status}. split=true starts a new
+                            clause with the given permanent id; split=false
+                            records a decision to keep sentences together.
+                            A split record whose offset is the section's first
+                            character overrides that clause's id (default .a),
+                            for later a1/a2 splits.
+    data/cross_refs.jsonl   {section, offset, anchor, kind, targets, review_status}
+    data/antecedents.jsonl  {pronoun:{offset,anchor}, antecedent:{offset,anchor},
+                             status:"proposed", [note], review_status}
+
+Every anchor must occur in data/wcf.txt at its recorded offset. All verbatim
+text in the outputs is sliced from data/wcf.txt by offset.
+
+Outputs (generated; never edit by hand):
+    data/clauses.jsonl         id, chapter, section, clause, start, end, text,
+                               cross_refs, notes
+    data/nonclause_spans.jsonl kind, chapter, section, start, end, text
+                               (chapter numbers, chapter titles, section numbers;
+                               this edition has no proof-reference markers)
+    WCF/Source/Clauses.lean    IDs and text as data only
+"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wcf_structure as w  # noqa: E402
+
+
+def fail(msg):
+    raise SystemExit(f"FAIL: {msg}")
+
+
+def check_anchor(text, offset, anchor, what):
+    if not isinstance(offset, int) or offset < 0 or text[offset:offset + len(anchor)] != anchor:
+        found = text[offset:offset + len(anchor)] if isinstance(offset, int) else None
+        fail(f"{what}: anchor {anchor!r} not at offset {offset} (found {found!r})")
+
+
+def build(text):
+    heads, sections = w.parse(text)
+    by_key = {s.key: s for s in sections}
+
+    # --- boundaries --------------------------------------------------------
+    starts = {s.key: {} for s in sections}  # section key -> {offset: id or None}
+    cands = {s.key: set(w.sentence_starts(text, s)) for s in sections}
+    seen_offsets = set()
+    for b in w.read_jsonl(w.BOUNDARIES):
+        sec = by_key.get(b.get("section"))
+        if sec is None:
+            fail(f"boundary for unknown section {b.get('section')!r}")
+        off = b["offset"]
+        check_anchor(text, off, b["anchor"], f"boundary {b['section']}")
+        if off in seen_offsets:
+            fail(f"two boundary records at offset {off}")
+        seen_offsets.add(off)
+        if not (sec.body_start <= off < sec.body_end):
+            fail(f"boundary at {off} is outside section {sec.key}")
+        if off != sec.body_start and off not in cands[sec.key]:
+            fail(f"boundary at {off} ({b['anchor']!r}) is not at a sentence start")
+        if b.get("split"):
+            cid = b.get("id", "")
+            m = w.ID_RE.match(cid)
+            if not m or cid.rsplit(".", 1)[0] != sec.key:
+                fail(f"boundary at {off}: bad or mismatched id {cid!r}")
+            starts[sec.key][off] = cid
+        elif off == sec.body_start:
+            fail(f"non-split record at the start of {sec.key} has no effect")
+
+    # --- clauses -----------------------------------------------------------
+    clauses = []
+    for sec in sections:
+        offs = sorted(set(starts[sec.key]) | {sec.body_start})
+        for i, st in enumerate(offs):
+            nxt = offs[i + 1] if i + 1 < len(offs) else sec.body_end
+            en = st + len(text[st:nxt].rstrip())
+            cid = starts[sec.key].get(st, f"{sec.key}.a" if st == sec.body_start else None)
+            clauses.append({
+                "id": cid, "chapter": sec.chapter, "section": sec.number,
+                "clause": cid.rsplit(".", 1)[1], "start": st, "end": en,
+                "text": text[st:en], "cross_refs": [], "notes": [],
+            })
+    ids = [c["id"] for c in clauses]
+    if len(ids) != len(set(ids)):
+        fail("duplicate clause ids")
+    id_set = set(ids)
+
+    def clause_at(off):
+        for c in clauses:
+            if c["start"] <= off < c["end"]:
+                return c
+        fail(f"offset {off} is not inside any clause")
+
+    # --- cross-references ----------------------------------------------------
+    for r in w.read_jsonl(w.CROSS_REFS):
+        off, anchor = r["offset"], r["anchor"]
+        check_anchor(text, off, anchor, f"cross_ref {r.get('section')}")
+        c = clause_at(off)
+        if not c["id"].startswith(r["section"] + "."):
+            fail(f"cross_ref at {off} is not in section {r['section']}")
+        for tgt in r["targets"]:
+            if tgt not in id_set:
+                fail(f"cross_ref at {off}: unknown target {tgt}")
+            if tgt == c["id"]:
+                fail(f"cross_ref at {off} points at its own clause")
+        c["cross_refs"].append({
+            "phrase": text[off:off + len(anchor)], "start": off, "end": off + len(anchor),
+            "kind": r["kind"], "targets": r["targets"],
+        })
+
+    # --- proposed pronoun antecedents (notes) --------------------------------
+    for r in w.read_jsonl(w.ANTECEDENTS):
+        if r.get("status") != "proposed":
+            fail(f"antecedent record at {r['pronoun']['offset']} must have status 'proposed'")
+        p, a = r["pronoun"], r["antecedent"]
+        check_anchor(text, p["offset"], p["anchor"], "antecedent pronoun")
+        check_anchor(text, a["offset"], a["anchor"], "antecedent")
+        c, ac = clause_at(p["offset"]), clause_at(a["offset"])
+        note = (f"proposed antecedent: '{text[p['offset']:p['offset'] + len(p['anchor'])]}' at {p['offset']}"
+                f" -> '{text[a['offset']:a['offset'] + len(a['anchor'])]}' at {a['offset']} ({ac['id']})")
+        if r.get("note"):
+            note += f"; {r['note']}"
+        c["notes"].append(note)
+
+    for c in clauses:
+        c["cross_refs"].sort(key=lambda x: x["start"])
+
+    # --- non-clause spans ------------------------------------------------------
+    spans = []
+    for h in heads:
+        for kind, (s, e) in (("chapter_number", h["number_span"]), ("chapter_title", h["title_span"])):
+            spans.append({"kind": kind, "chapter": h["chapter"], "section": None, "start": s, "end": e, "text": text[s:e]})
+    for sec in sections:
+        spans.append({"kind": "section_number", "chapter": sec.chapter, "section": sec.number,
+                      "start": sec.num_start, "end": sec.num_end, "text": text[sec.num_start:sec.num_end]})
+    spans.sort(key=lambda x: x["start"])
+    return clauses, spans
+
+
+def lean_str(s: str) -> str:
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t") + '"'
+
+
+def render_lean(clauses, text_hash):
+    out = [
+        "/-!",
+        "# WCF clause table",
+        "",
+        "GENERATED by `scripts/segment` from `data/wcf.txt`",
+        f"(SHA-256 `{text_hash}`).",
+        "Do not edit by hand: change the records in `data/` and rerun `scripts/segment`.",
+        "",
+        "Data only: permanent clause IDs, positions and verbatim text. No doctrine is",
+        "encoded here. Offsets are 0-based Unicode code-point indices into",
+        "`data/wcf.txt`; `stop` is exclusive.",
+        "-/",
+        "",
+        "namespace WCF.Source",
+        "",
+        "/-- One clause of the confession text: permanent ID, location and verbatim text. -/",
+        "structure Clause where",
+        "  id : String",
+        "  chapter : Nat",
+        "  sectionNum : Nat",
+        "  label : String",
+        "  start : Nat",
+        "  stop : Nat",
+        "  text : String",
+        "  deriving Repr",
+        "",
+        "/-- SHA-256 of the `data/wcf.txt` this table was generated from. -/",
+        f"def sourceTextSha256 : String := {lean_str(text_hash)}",
+        "",
+        "/-- All clauses, in text order. -/",
+        "def clauses : Array Clause := #[",
+    ]
+    rows = []
+    for c in clauses:
+        rows.append(
+            f"  {{ id := {lean_str(c['id'])}, chapter := {c['chapter']}, sectionNum := {c['section']},\n"
+            f"    label := {lean_str(c['clause'])}, start := {c['start']}, stop := {c['end']},\n"
+            f"    text := {lean_str(c['text'])} }}"
+        )
+    out.append(",\n".join(rows))
+    out += [
+        "]",
+        "",
+        "/-- Clause IDs, in text order. -/",
+        "def clauseIds : Array String := clauses.map (·.id)",
+        "",
+        "end WCF.Source",
+        "",
+    ]
+    return "\n".join(out)
+
+
+def jsonl(rows):
+    return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+
+
+def main():
+    if w.sha256_file(w.TEXT) != w.recorded_text_hash():
+        fail("data/wcf.txt does not match text_sha256 in data/source.json")
+    text = w.load_text()
+    clauses, spans = build(text)
+    outputs = {
+        w.CLAUSES: jsonl(clauses),
+        w.NONCLAUSE: jsonl(spans),
+        w.LEAN_OUT: render_lean(clauses, w.recorded_text_hash()),
+    }
+    if "--check" in sys.argv[1:]:
+        stale = [p for p, s in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != s]
+        for p in stale:
+            print(f"FAIL: {p.relative_to(w.ROOT)} is missing or out of date; rerun scripts/segment")
+        if stale:
+            sys.exit(1)
+        print("OK: generated files are up to date")
+        return
+    for p, s in outputs.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(s, encoding="utf-8")
+        print(f"wrote {p.relative_to(w.ROOT)}")
+    print(f"{len(clauses)} clauses, {len(spans)} non-clause spans")
+
+
+if __name__ == "__main__":
+    main()

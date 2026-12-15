@@ -72,6 +72,19 @@ The scratch area is not part of the default build. Build it separately with:
 lake build WCFScratch
 ```
 
+## Corpus and clauses
+
+The corpus is the OPC's Confession of Faith page, frozen in `data/source/` and
+recorded in `data/source.json`. Scripts turn it into `data/wcf.txt` and split
+that into clauses with permanent IDs (`WCF.CC.SS.x`). See
+`docs/segmentation.md` for details.
+
+```bash
+scripts/extract_wcf --check   # wcf.txt reproduces from the frozen HTML
+scripts/segment               # regenerate the clause files
+scripts/check_segments        # verify the segmentation
+```
+
 ## Environment used
 
 - OS: macOS 26.4.1 (build 25E253), Apple silicon (arm64)

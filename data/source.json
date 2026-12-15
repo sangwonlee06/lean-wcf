@@ -1,0 +1,20 @@
+{
+  "edition": "Orthodox Presbyterian Church, Confession of Faith (with American revisions)",
+  "source_url": "https://opc.org/wcf.html",
+  "protocol_reference": "docs/protocol.pdf, reference [7] (primary source, proposed edition)",
+  "retrieved_at": "2026-12-15T22:24:37Z",
+  "retrieved_with": "curl 8.7.1 (curl -fsSL -D <headers> -o <file>)",
+  "http_status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "raw_file": "data/source/opc-wcf-2026-12-15.html",
+  "raw_bytes": 95232,
+  "raw_sha256": "3f6cbb0e6942857b4731eb224cb221da4d00417b5e03673a20c2346087aeb54e",
+  "headers_file": "data/source/opc-wcf-2026-12-15.headers.txt",
+  "copyright_notice_on_page": "Site footer only: \"© 2026 The Orthodox Presbyterian Church\". No separate terms for the confession text were found on the page.",
+  "proof_texts": "None. The page has no scripture proofs or proof-reference markers.",
+  "text_file": "data/wcf.txt",
+  "text_generated_by": "scripts/extract_wcf",
+  "text_sha256": "246fbd0554507972242db39a02b68888ea7babf792a4758176df4269c2b1609d",
+  "text_chars": 69167,
+  "offsets": "Character offsets into data/wcf.txt count Unicode code points (Python str indices), 0-based, end-exclusive."
+}

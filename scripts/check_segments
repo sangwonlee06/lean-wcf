@@ -1,0 +1,117 @@
+#!/usr/bin/env -S python3 -I
+"""Verify the clause segmentation of data/wcf.txt. Exit status 1 on any failure.
+
+Required checks:
+  1. data/wcf.txt matches the SHA-256 recorded in data/source.json
+     (and the frozen HTML matches its recorded SHA-256).
+  2. Every non-whitespace character of data/wcf.txt belongs to exactly one
+     clause or non-clause span (and no two spans overlap at all).
+  3. No clause ID is duplicated; every ID has the form WCF.CC.SS.x and agrees
+     with its chapter, section and clause fields.
+  4. Every text field (clauses, non-clause spans, cross-reference phrases)
+     equals the slice of data/wcf.txt at its offsets.
+Additional checks:
+  5. Every sentence start inside a section has exactly one decision record in
+     data/boundaries.jsonl (split or keep-together).
+  6. The generated files are up to date with the records (scripts/segment --check).
+"""
+import collections
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wcf_structure as w  # noqa: E402
+
+failures = []
+
+
+def check(ok, msg):
+    if not ok:
+        failures.append(msg)
+    return ok
+
+
+def main():
+    meta = json.loads(w.SOURCE_META.read_text(encoding="utf-8"))
+
+    # 1. hashes ---------------------------------------------------------------
+    text_hash = hashlib.sha256(w.TEXT.read_bytes()).hexdigest()
+    check(text_hash == meta["text_sha256"],
+          f"[1] data/wcf.txt sha256 {text_hash} != recorded {meta['text_sha256']}")
+    raw = w.ROOT / meta["raw_file"]
+    check(hashlib.sha256(raw.read_bytes()).hexdigest() == meta["raw_sha256"],
+          f"[1] {meta['raw_file']} does not match its recorded sha256")
+    text = w.load_text()
+
+    clauses = w.read_jsonl(w.CLAUSES)
+    spans = w.read_jsonl(w.NONCLAUSE)
+
+    # 4. text fields equal their slices ---------------------------------------
+    for c in clauses:
+        check(c["text"] == text[c["start"]:c["end"]], f"[4] {c['id']}: text != slice [{c['start']}:{c['end']}]")
+        for r in c["cross_refs"]:
+            check(r["phrase"] == text[r["start"]:r["end"]], f"[4] {c['id']}: cross_ref phrase != slice at {r['start']}")
+    for s in spans:
+        check(s["text"] == text[s["start"]:s["end"]], f"[4] {s['kind']} at {s['start']}: text != slice")
+
+    # 2. coverage ---------------------------------------------------------------
+    owner = [None] * len(text)
+    for label, start, end in ([(c["id"], c["start"], c["end"]) for c in clauses]
+                              + [(f"{s['kind']}@{s['start']}", s["start"], s["end"]) for s in spans]):
+        if not check(0 <= start < end <= len(text), f"[2] {label}: bad offsets [{start}:{end}]"):
+            continue
+        for i in range(start, end):
+            if owner[i] is not None:
+                check(False, f"[2] offset {i} is in both {owner[i]} and {label}")
+                break
+            owner[i] = label
+    uncovered = [i for i, ch in enumerate(text) if not ch.isspace() and owner[i] is None]
+    check(not uncovered, f"[2] {len(uncovered)} non-whitespace characters belong to no span; first at "
+          f"{uncovered[0] if uncovered else '-'}: {text[uncovered[0]:uncovered[0] + 30]!r}" if uncovered else "")
+
+    # 3. ids ------------------------------------------------------------------
+    ids = [c["id"] for c in clauses]
+    dups = [k for k, v in collections.Counter(ids).items() if v > 1]
+    check(not dups, f"[3] duplicate clause ids: {dups}")
+    for c in clauses:
+        m = w.ID_RE.match(c["id"])
+        if check(m is not None, f"[3] malformed id {c['id']!r}"):
+            check((int(m.group(1)), int(m.group(2)), m.group(3)) == (c["chapter"], c["section"], c["clause"]),
+                  f"[3] {c['id']}: id disagrees with chapter/section/clause fields")
+        for r in c["cross_refs"]:
+            for t in r["targets"]:
+                check(t in ids, f"[3] {c['id']}: cross_ref target {t} does not exist")
+
+    # 5. every sentence start decided ----------------------------------------
+    heads, sections = w.parse(text)
+    decided = collections.Counter(b["offset"] for b in w.read_jsonl(w.BOUNDARIES))
+    for s in sections:
+        for off in w.sentence_starts(text, s):
+            check(decided[off] == 1, f"[5] {s.key}: sentence start at {off} {text[off:off + 30]!r} "
+                                     f"has {decided[off]} decision records (need 1)")
+
+    # 6. generated files up to date -------------------------------------------
+    r = subprocess.run([sys.executable, "-I", str(w.ROOT / "scripts" / "segment"), "--check"],
+                       capture_output=True, text=True)
+    check(r.returncode == 0, "[6] " + (r.stdout + r.stderr).strip())
+
+    # summary -----------------------------------------------------------------
+    per_ch = collections.Counter(c["chapter"] for c in clauses)
+    kinds = collections.Counter(s["kind"] for s in spans)
+    print(f"wcf.txt: {len(text)} chars, sha256 {text_hash}")
+    print(f"clauses: {len(clauses)}; non-clause spans: {dict(sorted(kinds.items()))}")
+    print("clauses per chapter: " + ", ".join(f"{ch}:{per_ch[ch]}" for ch in sorted(per_ch)))
+    if failures:
+        for f in failures:
+            print("FAIL " + f)
+        print(f"{len(failures)} check(s) failed")
+        sys.exit(1)
+    print("OK: all checks passed (hash, coverage, unique ids, text = slice, every sentence start decided, generated files current)")
+
+
+if __name__ == "__main__":
+    main()

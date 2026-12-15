@@ -1,0 +1,67 @@
+{"section": "WCF.01.01", "offset": 306, "anchor": "Therefore", "kind": "connective", "targets": ["WCF.01.01.a"], "review_status": "draft"}
+{"section": "WCF.01.08", "offset": 4793, "anchor": "these original tongues", "kind": "demonstrative", "targets": ["WCF.01.08.a"], "review_status": "draft"}
+{"section": "WCF.03.04", "offset": 8445, "anchor": "These angels and men, thus predestinated, and foreordained", "kind": "demonstrative", "targets": ["WCF.03.03.a"], "review_status": "draft"}
+{"section": "WCF.03.06", "offset": 9291, "anchor": "Wherefore", "kind": "connective", "targets": ["WCF.03.06.a"], "review_status": "draft"}
+{"section": "WCF.03.08", "offset": 10005, "anchor": "this high mystery of predestination", "kind": "demonstrative", "targets": ["WCF.03.03.a", "WCF.03.04.a", "WCF.03.05.a", "WCF.03.06.a", "WCF.03.06.b", "WCF.03.07.a"], "review_status": "draft"}
+{"section": "WCF.03.08", "offset": 10282, "anchor": "this doctrine", "kind": "demonstrative", "targets": ["WCF.03.08.a"], "review_status": "draft"}
+{"section": "WCF.04.02", "offset": 11151, "anchor": "this law written in their hearts", "kind": "demonstrative", "targets": ["WCF.04.02.a"], "review_status": "draft"}
+{"section": "WCF.05.02", "offset": 11906, "anchor": "the same providence", "kind": "demonstrative", "targets": ["WCF.05.01.a"], "review_status": "draft"}
+{"section": "WCF.06.01", "offset": 14263, "anchor": "This their sin", "kind": "demonstrative", "targets": ["WCF.06.01.a"], "review_status": "draft"}
+{"section": "WCF.06.02", "offset": 14400, "anchor": "this sin", "kind": "demonstrative", "targets": ["WCF.06.01.a"], "review_status": "draft"}
+{"section": "WCF.06.03", "offset": 14625, "anchor": "this sin", "kind": "demonstrative", "targets": ["WCF.06.01.a"], "review_status": "draft"}
+{"section": "WCF.06.04", "offset": 14782, "anchor": "this original corruption", "kind": "demonstrative", "targets": ["WCF.06.02.a", "WCF.06.03.a"], "review_status": "draft"}
+{"section": "WCF.06.05", "offset": 14959, "anchor": "This corruption of nature", "kind": "demonstrative", "targets": ["WCF.06.04.a"], "review_status": "draft"}
+{"section": "WCF.07.03", "offset": 16105, "anchor": "that covenant", "kind": "demonstrative", "targets": ["WCF.07.02.a"], "review_status": "draft"}
+{"section": "WCF.07.04", "offset": 16467, "anchor": "This covenant of grace", "kind": "demonstrative", "targets": ["WCF.07.03.a"], "review_status": "draft"}
+{"section": "WCF.07.05", "offset": 16704, "anchor": "This covenant", "kind": "demonstrative", "targets": ["WCF.07.03.a", "WCF.07.04.a"], "review_status": "draft"}
+{"section": "WCF.07.06", "offset": 17356, "anchor": "this covenant", "kind": "demonstrative", "targets": ["WCF.07.03.a"], "review_status": "draft"}
+{"section": "WCF.08.02", "offset": 18851, "anchor": "Which person", "kind": "relative", "targets": ["WCF.08.02.a"], "review_status": "draft"}
+{"section": "WCF.08.03", "offset": 18986, "anchor": "thus united to the divine", "kind": "explicit", "targets": ["WCF.08.02.a"], "review_status": "draft"}
+{"section": "WCF.08.03", "offset": 19359, "anchor": "Which office", "kind": "relative", "targets": ["WCF.08.03.a"], "review_status": "draft"}
+{"section": "WCF.08.04", "offset": 19534, "anchor": "This office", "kind": "demonstrative", "targets": ["WCF.08.03.a", "WCF.08.03.b"], "review_status": "draft"}
+{"section": "WCF.10.02", "offset": 23539, "anchor": "This effectual call", "kind": "demonstrative", "targets": ["WCF.10.01.a"], "review_status": "draft"}
+{"section": "WCF.10.04", "offset": 24087, "anchor": "Others, not elected", "kind": "contrast", "targets": ["WCF.10.01.a", "WCF.10.03.a"], "review_status": "draft"}
+{"section": "WCF.11.02", "offset": 25229, "anchor": "thus receiving and resting on Christ", "kind": "explicit", "targets": ["WCF.11.01.a"], "review_status": "draft"}
+{"section": "WCF.11.03", "offset": 25564, "anchor": "thus justified", "kind": "explicit", "targets": ["WCF.11.01.a", "WCF.11.02.a"], "review_status": "draft"}
+{"section": "WCF.11.06", "offset": 26685, "anchor": "in all these respects", "kind": "explicit", "targets": ["WCF.11.01.a", "WCF.11.02.a", "WCF.11.03.a", "WCF.11.04.a", "WCF.11.05.a"], "review_status": "draft"}
+{"section": "WCF.13.02", "offset": 27947, "anchor": "This sanctification", "kind": "demonstrative", "targets": ["WCF.13.01.a"], "review_status": "draft"}
+{"section": "WCF.13.03", "offset": 28218, "anchor": "In which war", "kind": "relative", "targets": ["WCF.13.02.a"], "review_status": "draft"}
+{"section": "WCF.14.02", "offset": 28832, "anchor": "By this faith", "kind": "demonstrative", "targets": ["WCF.14.01.a"], "review_status": "draft"}
+{"section": "WCF.14.03", "offset": 29381, "anchor": "This faith", "kind": "demonstrative", "targets": ["WCF.14.01.a", "WCF.14.02.a"], "review_status": "draft"}
+{"section": "WCF.16.02", "offset": 31436, "anchor": "These good works", "kind": "demonstrative", "targets": ["WCF.16.01.a"], "review_status": "draft"}
+{"section": "WCF.16.06", "offset": 33266, "anchor": "Notwithstanding", "kind": "connective", "targets": ["WCF.16.05.a"], "review_status": "draft"}
+{"section": "WCF.17.02", "offset": 34397, "anchor": "This perseverance of the saints", "kind": "demonstrative", "targets": ["WCF.17.01.a"], "review_status": "draft"}
+{"section": "WCF.17.03", "offset": 34825, "anchor": "Nevertheless", "kind": "connective", "targets": ["WCF.17.01.a", "WCF.17.02.a"], "review_status": "draft"}
+{"section": "WCF.18.02", "offset": 35889, "anchor": "This certainty", "kind": "demonstrative", "targets": ["WCF.18.01.a"], "review_status": "draft"}
+{"section": "WCF.18.03", "offset": 36355, "anchor": "This infallible assurance", "kind": "demonstrative", "targets": ["WCF.18.02.a"], "review_status": "draft"}
+{"section": "WCF.18.03", "offset": 36713, "anchor": "And therefore", "kind": "connective", "targets": ["WCF.18.03.a"], "review_status": "draft"}
+{"section": "WCF.19.02", "offset": 38113, "anchor": "This law", "kind": "demonstrative", "targets": ["WCF.19.01.a"], "review_status": "draft"}
+{"section": "WCF.19.03", "offset": 38390, "anchor": "Beside this law, commonly called moral", "kind": "demonstrative", "targets": ["WCF.19.02.a"], "review_status": "draft"}
+{"section": "WCF.19.03", "offset": 38707, "anchor": "All which ceremonial laws", "kind": "relative", "targets": ["WCF.19.03.a"], "review_status": "draft"}
+{"section": "WCF.19.07", "offset": 40589, "anchor": "the forementioned uses of the law", "kind": "explicit", "targets": ["WCF.19.06.a", "WCF.19.06.b"], "review_status": "draft"}
+{"section": "WCF.21.08", "offset": 46600, "anchor": "This Sabbath", "kind": "demonstrative", "targets": ["WCF.21.07.a"], "review_status": "draft"}
+{"section": "WCF.22.02", "offset": 47415, "anchor": "Therefore", "kind": "connective", "targets": ["WCF.22.02.a"], "review_status": "draft"}
+{"section": "WCF.22.02", "offset": 47457, "anchor": "that glorious and dreadful Name", "kind": "demonstrative", "targets": ["WCF.22.02.a"], "review_status": "draft"}
+{"section": "WCF.22.07", "offset": 49157, "anchor": "In which respects", "kind": "relative", "targets": ["WCF.22.07.a"], "review_status": "draft"}
+{"section": "WCF.24.03", "offset": 52613, "anchor": "And therefore", "kind": "connective", "targets": ["WCF.24.03.a"], "review_status": "draft"}
+{"section": "WCF.25.03", "offset": 54600, "anchor": "this catholic visible church", "kind": "demonstrative", "targets": ["WCF.25.02.a"], "review_status": "draft"}
+{"section": "WCF.25.04", "offset": 54883, "anchor": "This catholic church", "kind": "demonstrative", "targets": ["WCF.25.01.a", "WCF.25.02.a", "WCF.25.03.a"], "review_status": "draft"}
+{"section": "WCF.26.03", "offset": 56447, "anchor": "This communion which the saints have with Christ", "kind": "demonstrative", "targets": ["WCF.26.01.a"], "review_status": "draft"}
+{"section": "WCF.28.01", "offset": 58592, "anchor": "Which sacrament", "kind": "relative", "targets": ["WCF.28.01.a"], "review_status": "draft"}
+{"section": "WCF.28.02", "offset": 58737, "anchor": "this sacrament", "kind": "demonstrative", "targets": ["WCF.28.01.a"], "review_status": "draft"}
+{"section": "WCF.28.05", "offset": 59277, "anchor": "this ordinance", "kind": "demonstrative", "targets": ["WCF.28.01.a"], "review_status": "draft"}
+{"section": "WCF.28.06", "offset": 59610, "anchor": "this ordinance", "kind": "demonstrative", "targets": ["WCF.28.01.a"], "review_status": "draft"}
+{"section": "WCF.29.02", "offset": 60514, "anchor": "In this sacrament", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.29.03", "offset": 61031, "anchor": "this ordinance", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.29.04", "offset": 61448, "anchor": "this sacrament", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.29.05", "offset": 61800, "anchor": "this sacrament", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.29.07", "offset": 62635, "anchor": "this sacrament", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.29.08", "offset": 63144, "anchor": "this sacrament", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.29.08", "offset": 63322, "anchor": "Wherefore", "kind": "connective", "targets": ["WCF.29.08.a"], "review_status": "draft"}
+{"section": "WCF.29.08", "offset": 63537, "anchor": "these holy mysteries", "kind": "demonstrative", "targets": ["WCF.29.01.a"], "review_status": "draft"}
+{"section": "WCF.30.02", "offset": 63780, "anchor": "these officers", "kind": "demonstrative", "targets": ["WCF.30.01.a"], "review_status": "draft"}
+{"section": "WCF.30.04", "offset": 64628, "anchor": "these ends", "kind": "demonstrative", "targets": ["WCF.30.03.a"], "review_status": "draft"}
+{"section": "WCF.31.03", "offset": 66085, "anchor": "Therefore", "kind": "connective", "targets": ["WCF.31.03.a"], "review_status": "draft"}
+{"section": "WCF.33.01", "offset": 67856, "anchor": "In which day", "kind": "relative", "targets": ["WCF.33.01.a"], "review_status": "draft"}
+{"section": "WCF.33.02", "offset": 68183, "anchor": "this day", "kind": "demonstrative", "targets": ["WCF.33.01.a"], "review_status": "draft"}
+{"section": "WCF.33.02", "offset": 68370, "anchor": "For then", "kind": "connective", "targets": ["WCF.33.02.a"], "review_status": "draft"}

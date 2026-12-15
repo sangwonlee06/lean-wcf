@@ -3,3 +3,4 @@
 
 # Protocol stays local, not in the repo (owner decision, P1)
 /docs/protocol.pdf
+__pycache__/

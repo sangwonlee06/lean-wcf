@@ -1,0 +1,167 @@
+#!/usr/bin/env -S python3 -I
+"""Extract the confession text from the frozen OPC HTML page into data/wcf.txt.
+
+Usage:
+    scripts/extract_wcf            # regenerate data/wcf.txt
+    scripts/extract_wcf --check    # regenerate in memory and compare with
+                                   # data/wcf.txt and its recorded hash
+
+Input is the frozen download named in data/source.json; its SHA-256 must match
+the recorded value. Rules (deterministic, no hand editing):
+
+* Keep only the confession body: from the CHAPTER 1 heading to the end of the
+  last section of chapter 33. Site navigation, the table of contents and the
+  footer are dropped.
+* A chapter heading `<h3>CHAPTER n<br/><i>Title</i></h3>` becomes two lines:
+  `CHAPTER n` and `Title`.
+* Each `<p>` becomes one block. HTML whitespace is collapsed to single spaces
+  and `&nbsp;` becomes a plain space; leading spaces from `&nbsp;` indents in
+  table cells are kept as a three-space indent.
+* The two book tables in 1.2 are read column by column (top to bottom, then
+  the next column), one cell per line, which is their reading order.
+* Blocks are separated by one blank line. Output is UTF-8 with LF line ends
+  and a final newline. Characters are otherwise kept as published (e.g. U+2019).
+"""
+import hashlib
+import html
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE_META = ROOT / "data" / "source.json"
+OUT = ROOT / "data" / "wcf.txt"
+
+
+def sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+class Body(HTMLParser):
+    """Collect chapter headings, paragraphs and tables as ordered blocks."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.blocks = []          # list of ("heading", [label, title]) | ("para", text) | ("table", rows)
+        self.mode = None          # "h3" | "p" | "td" | None
+        self.buf = []
+        self.h3_parts = []
+        self.rows = None          # list of rows (list of cell strings) while in a table
+        self.row = None
+
+    # text handling -------------------------------------------------------
+    def handle_data(self, data):
+        if self.mode:
+            self.buf.append(data)
+
+    def handle_entityref(self, name):
+        if self.mode:
+            self.buf.append(" " if name == "nbsp" else html.unescape(f"&{name};"))
+
+    def handle_charref(self, name):
+        if self.mode:
+            self.buf.append(html.unescape(f"&#{name};"))
+
+    def take(self):
+        s = "".join(self.buf)
+        self.buf = []
+        return s
+
+    # tags ----------------------------------------------------------------
+    def handle_starttag(self, tag, attrs):
+        if tag == "h3":
+            self.mode, self.buf, self.h3_parts = "h3", [], []
+        elif tag == "br" and self.mode == "h3":
+            self.h3_parts.append(self.take())
+        elif tag == "table":
+            self.flush_para()
+            self.rows = []
+        elif tag == "tr" and self.rows is not None:
+            self.row = []
+        elif tag == "td" and self.row is not None:
+            self.mode, self.buf = "td", []
+        elif tag == "p" and self.rows is None:
+            self.flush_para()
+            self.mode, self.buf = "p", []
+
+    def handle_endtag(self, tag):
+        if tag == "h3" and self.mode == "h3":
+            self.h3_parts.append(self.take())
+            parts = [collapse(x) for x in self.h3_parts]
+            if len(parts) != 2:
+                raise SystemExit(f"unexpected chapter heading: {parts!r}")
+            self.blocks.append(("heading", parts))
+            self.mode = None
+        elif tag == "td" and self.mode == "td":
+            self.row.append(cell(self.take()))
+            self.mode = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+        elif tag == "table" and self.rows is not None:
+            self.blocks.append(("table", self.rows))
+            self.rows = None
+        elif tag == "p":
+            self.flush_para()
+
+    def flush_para(self):
+        if self.mode == "p":
+            text = collapse(self.take())
+            if text:
+                self.blocks.append(("para", text))
+            self.mode = None
+
+
+def collapse(s: str) -> str:
+    return re.sub(r"\s+", " ", s.replace(" ", " ")).strip()
+
+
+def cell(s: str) -> str:
+    indented = s.startswith(" ")
+    text = collapse(s)
+    return ("   " + text) if (indented and text) else text
+
+
+def render(raw_html: str) -> str:
+    start = raw_html.index('<h3 class="divider"><a name="Chapter_01">')
+    ch33 = raw_html.index('<a name="Chapter_33">', start)
+    end = raw_html.index("</div>", ch33)
+    p = Body()
+    p.feed(raw_html[start:end])
+    p.close()
+    out = []
+    for kind, val in p.blocks:
+        if kind == "heading":
+            out.append("\n".join(val))
+        elif kind == "para":
+            out.append(val)
+        else:  # table, read column by column
+            ncols = max(len(r) for r in val)
+            lines = [r[c] for c in range(ncols) for r in val if c < len(r) and r[c]]
+            out.append("\n".join(lines))
+    return "\n\n".join(out) + "\n"
+
+
+def main():
+    meta = json.loads(SOURCE_META.read_text(encoding="utf-8"))
+    raw_path = ROOT / meta["raw_file"]
+    raw = raw_path.read_bytes()
+    if sha256(raw) != meta["raw_sha256"]:
+        raise SystemExit(f"FAIL: {raw_path} does not match its recorded SHA-256")
+    text = render(raw.decode("utf-8"))
+    data = text.encode("utf-8")
+    recorded = meta.get("text_sha256")
+    if "--check" in sys.argv[1:]:
+        ok = OUT.read_bytes() == data and sha256(data) == recorded
+        print(("OK" if ok else "FAIL") + f": regenerated text sha256 {sha256(data)}, recorded {recorded}")
+        sys.exit(0 if ok else 1)
+    OUT.write_bytes(data)
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(text)} chars, sha256 {sha256(data)}")
+    if recorded and recorded != sha256(data):
+        print(f"WARNING: differs from recorded text_sha256 {recorded}")
+
+
+if __name__ == "__main__":
+    main()

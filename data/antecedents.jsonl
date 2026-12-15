@@ -1,0 +1,30 @@
+{"pronoun": {"offset": 1866, "anchor": "All which"}, "antecedent": {"offset": 913, "anchor": "all the books of the Old and New Testaments"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 6785, "anchor": "He"}, "antecedent": {"offset": 6512, "anchor": "God"}, "status": "proposed", "note": "same referent for the later he/his/him/himself in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 6989, "anchor": "his"}, "antecedent": {"offset": 6512, "anchor": "God"}, "status": "proposed", "note": "same referent for the later his/him in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 7157, "anchor": "He"}, "antecedent": {"offset": 6512, "anchor": "God"}, "status": "proposed", "note": "same referent for the later his in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 7240, "anchor": "him"}, "antecedent": {"offset": 6512, "anchor": "God"}, "status": "proposed", "note": "same referent for the later he in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 9499, "anchor": "his"}, "antecedent": {"offset": 9150, "anchor": "God"}, "status": "proposed", "note": "alternatively Christ, named earlier in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 11185, "anchor": "they"}, "antecedent": {"offset": 10814, "anchor": "man, male and female"}, "status": "proposed", "note": "same referent for the later they in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 14268, "anchor": "their"}, "antecedent": {"offset": 14150, "anchor": "Our first parents"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 14409, "anchor": "they"}, "antecedent": {"offset": 14150, "anchor": "Our first parents"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 14576, "anchor": "They"}, "antecedent": {"offset": 14150, "anchor": "Our first parents"}, "status": "proposed", "note": "same referent for their/them later in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 19372, "anchor": "he"}, "antecedent": {"offset": 18950, "anchor": "The Lord Jesus"}, "status": "proposed", "note": "same referent for the later his/him in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 19879, "anchor": "he"}, "antecedent": {"offset": 19546, "anchor": "the Lord Jesus"}, "status": "proposed", "note": "same referent for the later he/his in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 24543, "anchor": "they"}, "antecedent": {"offset": 24300, "anchor": "men, not professing the Christian religion"}, "status": "proposed", "note": "'may' is elliptical for 'may be saved'", "review_status": "draft"}
+{"pronoun": {"offset": 29831, "anchor": "it"}, "antecedent": {"offset": 29670, "anchor": "Repentance unto life"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 31886, "anchor": "Their"}, "antecedent": {"offset": 31564, "anchor": "believers"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 31993, "anchor": "they"}, "antecedent": {"offset": 31564, "anchor": "believers"}, "status": "proposed", "note": "same referent for the later they/them in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 34839, "anchor": "they"}, "antecedent": {"offset": 34157, "anchor": "They, whom God hath accepted in his Beloved"}, "status": "proposed", "note": "same referent for the later they/their/themselves in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 37031, "anchor": "it"}, "antecedent": {"offset": 36355, "anchor": "This infallible assurance"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 38129, "anchor": "his"}, "antecedent": {"offset": 37847, "anchor": "Adam"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 38784, "anchor": "them"}, "antecedent": {"offset": 38457, "anchor": "the people of Israel"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 38814, "anchor": "he"}, "antecedent": {"offset": 38430, "anchor": "God"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 39889, "anchor": "It"}, "antecedent": {"offset": 39345, "anchor": "the law"}, "status": "proposed", "note": "same referent for the later it in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 41435, "anchor": "All which"}, "antecedent": {"offset": 40915, "anchor": "The liberty which Christ hath purchased for believers under the gospel"}, "status": "proposed", "note": "the parts of that liberty listed in clause a", "review_status": "draft"}
+{"pronoun": {"offset": 43417, "anchor": "they"}, "antecedent": {"offset": 42779, "anchor": "they who, upon pretense of Christian liberty, shall oppose any lawful power"}, "status": "proposed", "note": "alternatively anyone who publishes such opinions, a group described only within this clause", "review_status": "draft"}
+{"pronoun": {"offset": 48219, "anchor": "It"}, "antecedent": {"offset": 48107, "anchor": "An oath"}, "status": "proposed", "note": "same referent for the later it in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 48565, "anchor": "It"}, "antecedent": {"offset": 48410, "anchor": "A vow"}, "status": "proposed", "note": "same referent for the later it in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 54997, "anchor": "thereof"}, "antecedent": {"offset": 54883, "anchor": "This catholic church"}, "status": "proposed", "review_status": "draft"}
+{"pronoun": {"offset": 63409, "anchor": "him"}, "antecedent": {"offset": 63288, "anchor": "the Lord"}, "status": "proposed", "note": "alternatively Christ, named later in this clause", "review_status": "draft"}
+{"pronoun": {"offset": 64487, "anchor": "they"}, "antecedent": {"offset": 64472, "anchor": "the church"}, "status": "proposed", "note": "plural pronoun with a singular antecedent; alternatively the church officers", "review_status": "draft"}
+{"pronoun": {"offset": 66095, "anchor": "they"}, "antecedent": {"offset": 65973, "anchor": "All synods or councils"}, "status": "proposed", "review_status": "draft"}

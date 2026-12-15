@@ -1,0 +1,5 @@
+# Clause ID change log for data/clauses.jsonl.
+# IDs (WCF.CC.SS.x) are permanent. A later split of a clause adds suffixes
+# (e.g. a -> a1, a2); IDs are never renumbered or reused.
+# One line per change: <date> | <prompt> | <change> | <ids> | <reason>
+2026-12-15 | P2 | assign | 205 IDs, WCF.01.01.a .. WCF.33.03.a | initial segmentation (no earlier IDs)
