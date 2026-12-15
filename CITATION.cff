@@ -1,0 +1,16 @@
+# Skeleton: fill in the TODO fields before the first release.
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "lean-wcf"
+abstract: >-
+  Lean 4 formalization of specified interpretations of the Westminster
+  Confession of Faith (OPC edition, with American revisions).
+authors:
+  - given-names: "TODO"
+    family-names: "TODO"
+repository-code: "https://github.com/sangwonlee06/lean-wcf"
+version: "0.1.0"
+# license: TODO (SPDX identifier, once LICENSE is chosen)
+# date-released: TODO (YYYY-MM-DD)
+# doi: TODO
