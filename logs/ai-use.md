@@ -56,3 +56,37 @@
       created, compiled or checked with `#print axioms`.
     - README scope commitment (p.4) and the descriptions of the p.13
       blueprint folders are TODOs marked "No verified source".
+
+## 2026-12-15 — P1 (continued): protocol, stable Mathlib, smoke test
+
+- **Tool:** Claude Code (Claude desktop app, Code tab)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+- **Owner decisions applied:** keep the protocol out of the repository; keep
+  the three `lake init` GitHub workflows; use a stable Mathlib tag; push.
+- **Protocol:** copied from the owner's Downloads folder to
+  `docs/protocol.pdf` (read-only, git-ignored), SHA-256
+  `c5d03cb6ec2298453edad6890a3aa2c61e587024daab8f0b704c48cd476f0489`,
+  16 pages. Pages 4, 9 and 13 were opened (rendered to images and their text
+  layer read with macOS PDFKit; poppler is not installed). The PDFKit scripts
+  lived in a temporary folder and were not committed.
+- **Toolchain:** Mathlib's stable `v4.37.0` tag already existed, so the
+  project moved from `v4.37.0-rc2` to Mathlib `v4.37.0` (commit `b19a33db`)
+  and Lean `leanprover/lean4:v4.37.0` (copied from Mathlib's `lean-toolchain`
+  at that tag). `lake update`, `lake exe cache get`, `lake build`: success.
+- **Files changed:**
+  - `lean-toolchain`, `lakefile.toml` (`rev`), `lake-manifest.json`: stable
+    Mathlib.
+  - `WCF/Scratch/ToyPilot.lean`: p.9 illustrative example, typed by hand from
+    the rendered page (SHA-256 `68c590df…d7d91e`). `WCF/Scratch/.gitkeep`
+    removed.
+  - `README.md`: scope commitment (p.4) and blueprint descriptions (p.13)
+    added, extracted by script from the PDF's text layer and checked against
+    the rendered pages; environment updated to Lean 4.37.0 / Mathlib v4.37.0.
+  - `.gitignore`: `/docs/protocol.pdf`.
+  - `.github/workflows/{create-release,lean_action_ci,update}.yml`: committed
+    unchanged from the template.
+- **Smoke test result:** `ToyPilot.lean` compiled unchanged (no errors,
+  warnings or fixes) with `lake env lean` and `lake build WCFScratch`.
+  `#print axioms`: `'toySatisfiable' does not depend on any axioms`;
+  `'conditionalConflict' does not depend on any axioms`.
+- **Rules not followed:** none known.

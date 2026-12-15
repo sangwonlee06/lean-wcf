@@ -15,27 +15,41 @@ inconsistent or true.
 
 ## Scope commitment
 
-TODO: add the scope commitment from p.4 of `docs/protocol.pdf`.
-No verified source: the protocol is not yet in this repository.
+From p.4 of the protocol:
+
+> Scope commitment: the research evaluates specified formal readings of one
+> identified edition of the WCF, not Christianity as a whole, all Reformed
+> traditions, or the theological truth of the Confession.
+
+The protocol itself is kept out of this repository. The copy used is
+`docs/protocol.pdf` (git-ignored), SHA-256
+`c5d03cb6ec2298453edad6890a3aa2c61e587024daab8f0b704c48cd476f0489`.
 
 ## Layout
 
-`WCF/Source`, `WCF/Semantics`, `WCF/Chapters`, `WCF/Profiles` and `WCF/Audit`
-follow the blueprint on p.13 of the protocol.
-TODO: describe each folder from p.13. No verified source: the protocol is not
-yet in this repository.
+Folders from the repository blueprint on p.13 of the protocol, with its
+descriptions:
+
+| Path | Contents (protocol p.13) |
+| --- | --- |
+| `WCF/Source` | clause IDs and frozen corpus index |
+| `WCF/Semantics` | vocabulary, worlds, time, causation |
+| `WCF/Chapters` | chapter-specific satisfaction predicates |
+| `WCF/Profiles` | optional interpretation assumptions |
+| `WCF/Audit` | proofs, models and conflict checks |
+| `tests/` | positive and negative controls |
+| `data/` | `mappings.csv`: provenance and review decisions |
+| `reports/` | `findings.csv`: categorized results and dependencies |
 
 Working folders:
 
 | Path | Contents |
 | --- | --- |
 | `WCF/Scratch` | Separate Lake target (`WCFScratch`). `WCF.lean` never imports it. The only place `sorry` and `admit` are allowed |
-| `tests/` | Tests |
-| `data/` | Data files |
-| `reports/` | Reports, including `attempts.jsonl` (failed proof attempts) |
+| `reports/attempts.jsonl` | Failed proof attempts |
 | `reviews/` | Reviews |
 | `scripts/` | Committed scripts that produce generated files |
-| `docs/` | Protocol (`docs/protocol.pdf`) and documentation |
+| `docs/` | Documentation (the protocol PDF is kept here locally, not committed) |
 | `logs/` | `ai-use.md`, the AI-use log |
 
 ## Build
@@ -62,8 +76,8 @@ lake build WCFScratch
 
 - OS: macOS 26.4.1 (build 25E253), Apple silicon (arm64)
 - elan 4.2.4 (Homebrew `elan-init`)
-- Lean 4.37.0-rc2 (`leanprover/lean4:v4.37.0-rc2`), Lake 5.0.0
-- Mathlib `v4.37.0-rc2`, commit `0c200c9b54fe785fbaeea52be8f47c60245788bc`
+- Lean 4.37.0 (`leanprover/lean4:v4.37.0`), Lake 5.0.0
+- Mathlib `v4.37.0`, commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`
 
 ## License
 
