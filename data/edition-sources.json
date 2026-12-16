@@ -31,7 +31,7 @@
     "sha256": "22878df58f339dde836517c3f8ea2cdd53bbeaf84db4a0b96ac9e556d34b1ec3",
     "role": "History: OPC preface to its Confession of Faith and Catechisms (1788, 1887, 1903 revisions; OPC adoption 1936; text settled 1956 from the Burges manuscript, Carruthers edition).",
     "in_repository": false,
-    "note": "Kept local (git-ignored): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
+    "note": "Kept local (git-ignored) by owner decision (2026-12-16): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
   },
   {
     "id": "opc-wcf-orig",
@@ -43,7 +43,7 @@
     "sha256": "9f5b87c96913962b3551be1bc51af641e5d0f3101205673257ad458c88323144",
     "role": "History: OPC side-by-side table of the original wording and the American revisions (20.4, 22.3, 23.3, 24.4, 25.6, 31.1-2).",
     "in_repository": false,
-    "note": "Kept local (git-ignored): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
+    "note": "Kept local (git-ignored) by owner decision (2026-12-16): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
   },
   {
     "id": "opc-confessions",
@@ -55,7 +55,7 @@
     "sha256": "9eca9a8f1e66fd7cd05ab5118ab80493cef0c3eac3a15d491cc13702311097d3",
     "role": "Context: OPC confessions page (protocol reference [8]); links the revisions table.",
     "in_repository": false,
-    "note": "Kept local (git-ignored): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
+    "note": "Kept local (git-ignored) by owner decision (2026-12-16): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
   },
   {
     "id": "opc-mesv",
@@ -67,6 +67,6 @@
     "sha256": "eb18b4e2cfe8956cfd527f22baf1214381e6e5660c81f9966ccfbbd525851e85",
     "role": "Context: OPC Modern English Study Version introduction (corrected text adopted 1956).",
     "in_repository": false,
-    "note": "Kept local (git-ignored): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
+    "note": "Kept local (git-ignored) by owner decision (2026-12-16): OPC-copyrighted page, cited but not needed by any script. Verify with the recorded URL and SHA-256."
   }
 ]

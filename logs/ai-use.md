@@ -185,3 +185,5 @@
   American renumbering). One wrong hash was typed from memory into the draft
   notes and replaced with the recorded value before commit.
 - **Rules not followed:** none known.
+- **Owner decision after P3 (2026-12-16):** keep the four OPC pages local
+  (git-ignored); recorded in `data/edition-sources.json` and `.gitignore`.
