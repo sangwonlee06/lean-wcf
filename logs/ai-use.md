@@ -187,3 +187,22 @@
 - **Rules not followed:** none known.
 - **Owner decision after P3 (2026-12-16):** keep the four OPC pages local
   (git-ignored); recorded in `data/edition-sources.json` and `.gitignore`.
+
+## 2026-12-16 — P3 (resent): edition notes re-checked against the prompt
+
+- **Tool:** Claude Code (Claude desktop app, Code tab)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+- **What happened:** the P3 prompt was sent again. Instead of redoing the
+  work, `docs/edition-notes.md` was re-checked against its four requirements.
+- **Gaps found and fixed (`docs/edition-notes.md` only):**
+  - New subsection "Later OPC actions on the Confession text": the 1951–1956
+    settlement, no Confession amendment recorded after 1956 (the later actions
+    concern proof texts), and the 2025 study version, which is not part of the
+    Standards. Sources: opc-preface and opc-confessions, both opened in P3.
+  - A source stated for every row of §3–§5.
+  - Pilot and later-module labels added to §5; the scope of the remaining §4
+    records stated.
+  - Flag 6 added: amendments after 2004 not verified.
+- **Checks:** every record number (#1–#84) and every clause ID in the notes
+  resolves against `data/edition-diff.jsonl` and `data/clauses.jsonl`.
+- **Rules not followed:** none known.

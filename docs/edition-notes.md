@@ -1,6 +1,6 @@
 # Edition notes: the OPC text and the 1647 text
 
-Status: draft (P3, 2026-12-16). These notes cite only sources opened in this
+Status: draft (P3, 2026-12-16; checked again against the P3 prompt the same day). These notes cite only sources opened in this
 project, listed under [Sources opened](#sources-opened). Anything those
 sources do not establish is marked **not verified**. Confession wording is not
 retyped here. Each difference is identified by clause ID and by its record
@@ -104,6 +104,32 @@ that:
 The Larger Catechism changes the OPC preface mentions (answers 109 and 142)
 are outside this corpus and were not examined.
 
+### Later OPC actions on the Confession text
+
+What the opened sources say about OPC actions after the 1936 adoption:
+
+- **1951–1956 (text settled):** a Committee on Texts and Proof Texts brought a
+  text to the 1951 General Assembly. Apart from the 1936 revisions, it was
+  derived from the Burges manuscript (Carruthers edition). With a few
+  corrections it was adopted in 1955, approved by the presbyteries and adopted
+  again in 1956. Source: opc-preface. The comparison cannot isolate these
+  corrections from the other differences in §3, so **which differences come
+  from them is not verified**.
+- **After 1956:** the opc-preface presents the Confession text "as settled
+  upon in 1956". The later General Assembly actions it records (1967–2004)
+  concern proof texts, mostly for the Catechisms, not the wording of the
+  Confession. No amendment to the Confession text after 1956 is recorded in
+  the opened sources.
+- **2025 Modern English Study Version:** presented to the 2025 General
+  Assembly. opc-confessions states that it is for study and not part of the
+  doctrinal Standards, so it is not an amendment.
+- **Not verified:** the opened copy of the preface carries no date of its
+  own, and the latest event it reports is from 2004. No General Assembly
+  minutes were opened. A Confession amendment after that point would not
+  appear in these sources. Some reassurance comes from the corpus itself:
+  `data/wcf.txt` is the text the OPC published on 2026-12-15, and every
+  difference between it and the 1647 text is listed here.
+
 ## 2. Minor readings shared with the American edition
 
 At these points the OPC agrees with the American-edition reading that Schaff
@@ -127,8 +153,9 @@ record.
 
 ## 3. Wording differences no opened source explains
 
-The 40 records below are differences in wording. No opened source explains
-any of them. **Not verified**: each could be a reading of the Burges
+The 40 records below are differences in wording. Source for every row: the
+two compared texts as opened (opc.org/wcf.html as `data/wcf.txt`, and
+schaff-creeds3-wcf). No opened source explains any of them. **Not verified**: each could be a reading of the Burges
 manuscript, a variant between 1647 printings, a change in Schaff's
 modernization, or a CCEL transcription error. Settling it needs a
 manuscript-based text (e.g. the Carruthers edition) or a facsimile of the
@@ -177,7 +204,8 @@ manuscript-based text (e.g. the Carruthers edition) or a facsimile of the
   #4, #5, #8, #10, #18, #26, #27, #29, #30, #36, #37, #40, #41, #43, #44,
   #46, #56, #58, #60, #61, #62, #67, #76, #81, #84. Pilot: #8 (WCF.03.02.a)
   and #10 (WCF.03.04.a). Pilot-adjacent: #4, #5 (chapter 2), #26, #27
-  (chapter 10) and #41 (WCF.17.02.a).
+  (chapter 10) and #41 (WCF.17.02.a). All others are in later modules.
+  Source: the two compared texts as opened.
 - **Spelling (not recorded as differences):** two spelling-only equivalences
   are applied before comparison, in 6.1 and 8.1 (see
   `data/edition-normalization.json`).
@@ -188,8 +216,12 @@ manuscript-based text (e.g. the Carruthers edition) or a facsimile of the
 ## 5. Errors in the comparison source
 
 Six readings of the CCEL transcription are treated as transcription errors,
-not as 1647 readings (records #7 WCF.02.03.a, #19 WCF.07.06.a, #21
-WCF.08.02.a, #45 WCF.19.06.b, #53 WCF.21.05.a, #80 WCF.29.08.a). Each rests
+not as 1647 readings. Source: schaff-creeds3-wcf as opened.
+
+- **Pilot-adjacent:** #7 WCF.02.03.a.
+- **Later modules:** #19 WCF.07.06.a and #21 WCF.08.02.a (6–18); #45
+  WCF.19.06.b, #53 WCF.21.05.a and #80 WCF.29.08.a (normative).
+- **Pilot:** none. Each rests
 on internal evidence only: a non-word, a duplicated syllable, a reading
 without sense in context, or the same phrase spelled correctly earlier in
 the same 1647 section. Reasons are in `data/edition-normalization.json`.
@@ -210,6 +242,9 @@ the same 1647 section. Reasons are in `data/edition-normalization.json`.
    Variation among 1647 printings was not examined.
 5. Proof texts were not compared. The OPC page has none, and Schaff's are
    footnotes.
+6. Whether the OPC amended the Confession text after the latest event the
+   opened preface reports (2004). The only later action found, the 2025 study
+   version, is not an amendment.
 
 ## Reproduce
 
