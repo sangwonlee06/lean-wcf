@@ -1,0 +1,264 @@
+#!/usr/bin/env -S python3 -I
+"""Extract the 1647 comparison text from Schaff's Creeds of Christendom (CCEL).
+
+Usage:
+    scripts/extract_1647           # write the generated files
+    scripts/extract_1647 --check   # regenerate in memory; fail if any file differs
+
+Input: the frozen page recorded as "schaff-creeds3-wcf" in data/edition-sources.json
+(its SHA-256 must match). Schaff prints the English text and a Latin version
+side by side in tables.
+
+Rules (deterministic, no hand editing):
+* Latin is left out: any element marked lang="LA" (a cell or a span inside a
+  cell), and cells in Latin position (rows of 2 cells are English | Latin; rows
+  of 4 cells, in the 1.2 book table, are English, English | Latin, Latin). The
+  position rule covers one Latin cell ("III." in 1.2) that lacks the markup.
+* Superscripts (footnote numbers and markers such as a bare "&") and footnote
+  bodies (span.mnote: proof texts and
+  editorial notes) are left out of the text. Footnote bodies that mention the
+  American edition ("Am." or "American") are kept separately as notes, filed
+  under the section of the row they occur in.
+* Page-number markers (span.pb) are dropped.
+* A header cell "Chapter N." starts a chapter; the next row is its title. A
+  cell starting with the next expected Roman numeral and a full stop starts a
+  section (so "I. Samuel." in the 1.2 book list does not); other rows,
+  including other header cells such as "Of the Old Testament.", continue the
+  current section (page breaks split cells). An unnumbered first cell after a
+  chapter title is section I (Schaff omits the numeral at 5.1 and 12.1); such
+  records carry "implicit_number": true.
+* A bracketed numeral right after a section numeral (e.g. "III. [II.]" in
+  chapter 31) is Schaff's American renumbering; it is moved to the notes.
+* Paragraphs outside the tables are Schaff's American-revision inserts; they
+  are kept separately and are not part of the 1647 text.
+* The text ends with the row that closes 33.3 ("Amen."); the signatures of the
+  Assembly's officers after it are not part of the confession.
+* Whitespace is collapsed; characters are otherwise kept as published.
+
+Outputs (generated):
+    data/wcf-1647-schaff.jsonl           chapter, section, title, text
+    data/wcf-1647-schaff-american.jsonl  chapter, section, kind, text
+"""
+import hashlib
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES = ROOT / "data" / "edition-sources.json"
+OUT_TEXT = ROOT / "data" / "wcf-1647-schaff.jsonl"
+OUT_AM = ROOT / "data" / "wcf-1647-schaff-american.jsonl"
+
+ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50}
+VOID = {"br", "img", "hr", "meta", "link", "input", "wbr"}
+
+
+def roman(s):
+    total = 0
+    for i, ch in enumerate(s):
+        v = ROMAN[ch]
+        total += -v if i + 1 < len(s) and ROMAN[s[i + 1]] > v else v
+    return total
+
+
+def collapse(s):
+    return re.sub(r"\s+", " ", s.replace(" ", " ")).strip()
+
+
+class Schaff(HTMLParser):
+    """Collect ("row", is_header, english_text, notes) and ("para", text) items."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.items = []
+        self.table = 0
+        self.skip = []          # open tags inside a skipped zone (footnote, page number)
+        self.skip_kind = None
+        self.note_buf = []
+        self.latin = []         # open tags that started a lang="LA" zone
+        self.depth_tags = []    # all open (non-void) tags, to match lang zones
+        self.row = None         # {"header": bool, "text": [], "notes": []}
+        self.in_cell = False
+        self.para = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = (a.get("class") or "").split()
+        if self.skip:
+            if tag not in VOID:
+                self.skip.append(tag)
+            return
+        if tag == "span" and "mnote" in cls:
+            self.skip, self.skip_kind, self.note_buf = [tag], "mnote", []
+            return
+        if tag == "sup" or (tag == "span" and "pb" in cls):
+            self.skip, self.skip_kind = [tag], "other"
+            return
+        if tag in VOID:
+            if tag == "br":
+                self._text(" ")
+            return
+        self.depth_tags.append(tag)
+        if a.get("lang") == "LA":
+            self.latin.append(len(self.depth_tags))
+        if tag == "table":
+            self.table += 1
+        elif tag == "tr" and self.table:
+            self.row = {"cells": [], "notes": []}
+        elif tag in ("td", "th") and self.row is not None:
+            self.in_cell = True
+            self.row["cells"].append({"th": tag == "th", "latin": a.get("lang") == "LA", "text": []})
+        elif tag == "p" and not self.table:
+            self.para = []
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            self.skip.pop()
+            if not self.skip:
+                if self.skip_kind == "mnote":
+                    note = collapse("".join(self.note_buf))
+                    if self.row is not None:
+                        self.row["notes"].append(note)
+                self.skip_kind = None
+            return
+        if tag in VOID or tag not in self.depth_tags:
+            return
+        while self.depth_tags:  # close up to the matching tag
+            t = self.depth_tags.pop()
+            if self.latin and self.latin[-1] > len(self.depth_tags):
+                self.latin.pop()
+            if t == tag:
+                break
+        if tag == "table":
+            self.table -= 1
+        elif tag in ("td", "th"):
+            self.in_cell = False
+        elif tag == "tr" and self.row is not None:
+            cells = self.row["cells"]
+            # English cells by position (2 cells: English | Latin; 4 cells: English,
+            # English | Latin, Latin), and never a cell marked lang="LA".
+            if len(cells) == 2:
+                eng = cells[:1]
+            elif len(cells) == 4:
+                eng = cells[:2]
+            else:
+                eng = cells
+            eng = [c for c in eng if not c["latin"]]
+            header = bool(eng) and eng[0]["th"]
+            text = collapse(" ".join("".join(c["text"]) for c in eng))
+            self.items.append(("row", header, text, self.row["notes"]))
+            self.row = None
+        elif tag == "p" and self.para is not None and not self.table:
+            self.items.append(("para", collapse("".join(self.para))))
+            self.para = None
+
+    def _text(self, data):
+        if self.latin:
+            return
+        if self.row is not None and self.in_cell and self.row["cells"]:
+            self.row["cells"][-1]["text"].append(data)
+        elif self.para is not None:
+            self.para.append(data)
+
+    def handle_data(self, data):
+        if self.skip:
+            if self.skip_kind == "mnote":
+                self.note_buf.append(data)
+            return
+        self._text(data)
+
+
+def extract(html):
+    start = html.rindex("<table", 0, html.index("Confession of Faith.</th>"))
+    last_ch = html.index("Chapter XXXIII.", start)
+    end = html.index("</tr>", html.index("Amen.", last_ch)) + len("</tr>")
+    p = Schaff()
+    p.feed(html[start:end] + "</table>")
+    p.close()
+
+    sections, american = [], []
+    chapter, title_next, cur = 0, False, None
+    for item in p.items:
+        if item[0] == "para":
+            if item[1]:
+                kind = "insert" if item[1].startswith("[") else "insert-intro"
+                american.append({"chapter": chapter, "section": cur["section"] if cur else None, "kind": kind, "text": item[1]})
+            continue
+        _, header, text, notes = item
+        if header:
+            m = re.match(r"^Chapter ([IVXL]+)\.$", text)
+            if m:
+                chapter, title_next, cur = roman(m.group(1)), True, None
+                continue
+            if chapter == 0:
+                continue  # the "Confession of Faith." caption row
+        if text:
+            if title_next:
+                title_next = False
+                sections.append({"chapter": chapter, "section": 0, "title": text, "text": ""})
+            else:
+                m = re.match(r"^([IVXL]+)\.\s+(.*)$", text)
+                expected = cur["section"] + 1 if cur is not None else 1
+                if m and roman(m.group(1)) == expected:
+                    body = m.group(2)
+                    rn = re.match(r"^(\[[IVXL]+\.\])\s*", body)
+                    if rn:  # Schaff's American renumbering, e.g. "[II.]" at 31.3
+                        american.append({"chapter": chapter, "section": expected, "kind": "renumbering", "text": rn.group(1)})
+                        body = body[rn.end():]
+                    cur = {"chapter": chapter, "section": expected, "title": None, "text": body}
+                    sections.append(cur)
+                elif cur is not None:
+                    cur["text"] = collapse(cur["text"] + " " + text)
+                else:
+                    cur = {"chapter": chapter, "section": 1, "title": None, "text": text, "implicit_number": True}
+                    sections.append(cur)
+        for note in notes:
+            if re.search(r"\bAm\.|American", note):
+                american.append({"chapter": chapter, "section": cur["section"] if cur else None, "kind": "footnote", "text": note})
+
+    chapters = sorted({s["chapter"] for s in sections})
+    if chapters != list(range(1, 34)):
+        raise SystemExit(f"FAIL: chapters found: {chapters}")
+    for ch in chapters:
+        nums = [s["section"] for s in sections if s["chapter"] == ch and s["section"]]
+        if nums != list(range(1, len(nums) + 1)):
+            raise SystemExit(f"FAIL: chapter {ch} sections not numbered 1..n: {nums}")
+    # footnote bodies are printed twice by CCEL (in the English and Latin cells); keep one copy
+    seen, unique = set(), []
+    for a in american:
+        key = (a["chapter"], a["section"], a["kind"], re.sub(r"^\d+", "", a["text"]))
+        if key not in seen:
+            seen.add(key)
+            unique.append(a)
+    return sections, unique
+
+
+def jsonl(rows):
+    return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+
+
+def main():
+    src = {s["id"]: s for s in json.loads(SOURCES.read_text(encoding="utf-8"))}["schaff-creeds3-wcf"]
+    raw = (ROOT / src["file"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != src["sha256"]:
+        raise SystemExit(f"FAIL: {src['file']} does not match its recorded SHA-256")
+    sections, american = extract(raw.decode("utf-8"))
+    outputs = {OUT_TEXT: jsonl(sections), OUT_AM: jsonl(american)}
+    if "--check" in sys.argv[1:]:
+        stale = [p for p, s in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != s]
+        for p in stale:
+            print(f"FAIL: {p.relative_to(ROOT)} is missing or out of date; rerun scripts/extract_1647")
+        if not stale:
+            print("OK: 1647 extraction is up to date")
+        sys.exit(1 if stale else 0)
+    for p, s in outputs.items():
+        p.write_text(s, encoding="utf-8")
+        print(f"wrote {p.relative_to(ROOT)}")
+    n = sum(1 for s in sections if s["section"])
+    print(f"{n} sections in 33 chapters; {len(american)} American-edition notes/inserts")
+
+
+if __name__ == "__main__":
+    main()

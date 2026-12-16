@@ -1,0 +1,18 @@
+{
+  "about": "Decision records for scripts/compare_editions. 'spelling': a spelling and the form it is compared as (spelling-only variants of the same word). 'source_errors': readings in the CCEL transcription of Schaff that are taken to be transcription errors, not 1647 readings; they are reported, but as 'source-error'. 'multiset_regions': regions compared as word multisets because the two sources print them in different layouts.",
+  "spelling": {
+    "subtilty": "subtlety",
+    "saviour": "savior"
+  },
+  "source_errors": [
+    {"section": "WCF.02.03", "src_text": "head", "reason": "Duplicated syllable after 'Godhead'; not a sense-bearing reading.", "review_status": "draft"},
+    {"section": "WCF.07.06", "src_text": "aud", "reason": "Not an English word; the context requires a conjunction.", "review_status": "draft"},
+    {"section": "WCF.08.02", "src_text": "fake", "reason": "Not a sense-bearing reading in the context of assuming a nature.", "review_status": "draft"},
+    {"section": "WCF.19.06", "src_text": "words", "reason": "The same section of the 1647 text reads 'covenant of works' earlier; 'covenant of words' is not a term of the text.", "review_status": "draft"},
+    {"section": "WCF.21.05", "src_text": "dne", "reason": "Not an English word.", "review_status": "draft"},
+    {"section": "WCF.29.08", "src_text": "andj", "reason": "Not an English word.", "review_status": "draft"}
+  ],
+  "multiset_regions": [
+    {"section": "WCF.01.02", "after": "which are these:", "before": "All which", "reason": "Book table: OPC lists each Testament column by column, Schaff prints two columns row by row; the order of words is a layout artifact.", "review_status": "draft"}
+  ]
+}

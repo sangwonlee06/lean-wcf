@@ -77,7 +77,8 @@ lake build WCFScratch
 The corpus is the OPC's Confession of Faith page, frozen in `data/source/` and
 recorded in `data/source.json`. Scripts turn it into `data/wcf.txt` and split
 that into clauses with permanent IDs (`WCF.CC.SS.x`). See
-`docs/segmentation.md` for details.
+`docs/segmentation.md` for details. `docs/edition-notes.md` describes how the
+OPC text differs from the 1647 text.
 
 ```bash
 scripts/extract_wcf --check   # wcf.txt reproduces from the frozen HTML

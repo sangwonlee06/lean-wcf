@@ -1,0 +1,22 @@
+HTTP/2 200 
+date: Wed, 16 Dec 2026 19:41:09 GMT
+content-type: text/html; charset=UTF-8
+vary: Accept-Encoding
+server: BunnyCDN-LA1-999
+cdn-pullzone: 6611727
+cdn-requestcountrycode: US
+vary: Accept-Encoding
+cache-control: no-cache
+set-cookie: XSRF-TOKEN=eyJpdiI6ImdDaHJuVDRpbVgrMXFsQzliSGVKZ3c9PSIsInZhbHVlIjoicHBIWDRMN1VndWV1c2Z6bzBEM2xCVGpmUjVxa0tLTjgwOXdHNkFZWDd0cWVSZWI5S1FrK3VKNEJyUFZ4d1JHSyIsIm1hYyI6IjYyZjlmZmQ5OGVjMGM2MmYxY2EzMjUyNmM4ZjBiYTkyODI3ZjdhYmM2YjQ4MWZmMjlmNWY1MjJiODU5ODA5MDgifQ%3D%3D; expires=Thu, 17-Dec-2026 19:41:09 GMT; Max-Age=86400; path=/
+set-cookie: laravel_session=j97pDIxmPZK2dBNSvUyfYisKd0E5UgfCUDejrLeb; expires=Thu, 17-Dec-2026 19:41:09 GMT; Max-Age=86400; path=/; httponly
+x-powered-by: PHP/8.3.36
+cdn-proxyver: 1.75
+cdn-requestpullsuccess: True
+cdn-requestpullcode: 200
+cdn-cachedat: 12/16/2026 19:41:09
+cdn-edgestorageid: 1002
+cdn-requestid: fdbe7f5e412e2f6f5e3fc2cd8bcf4c48
+cdn-cache: MISS
+cdn-status: 200
+cdn-requesttime: 0
+

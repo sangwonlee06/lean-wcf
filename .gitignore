@@ -4,3 +4,9 @@
 # Protocol stays local, not in the repo (owner decision, P1)
 /docs/protocol.pdf
 __pycache__/
+
+# OPC history/context pages: cited, kept local (P3); see data/edition-sources.json
+/data/source/opc-preface/
+/data/source/opc-wcf-orig/
+/data/source/opc-confessions/
+/data/source/opc-mesv/
