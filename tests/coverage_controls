@@ -1,0 +1,144 @@
+#!/usr/bin/env -S python3 -I
+"""Positive and negative controls for scripts/coverage. Exit status 1 if any fails.
+
+Each control runs in a fresh temporary copy of the files scripts/coverage reads,
+so nothing in the repository changes. The mappings and test results written
+here are test-only (type T) fixtures, never project records.
+
+Negative controls (must NOT yield a complete chapter, or must be refused):
+  N1  Lean files under WCF/Chapters do not make any chapter complete.
+  N2  A hand edit of data/coverage.jsonl is detected (--check and report refuse).
+  N3  A mapped, tested clause whose mapping is not approved is not complete.
+  N4  A clause marked ambiguous is not complete.
+  N5  A clause with a failing test as well as a passing one is not complete.
+  N6  data/mappings.csv without the required columns is refused.
+Positive control:
+  P1  With an approved mapping and a passing test for every clause of
+      chapter 12 (one clause), chapter 12 and only chapter 12 is complete.
+"""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FILES = ["scripts/coverage", "data/clauses.jsonl", "data/corpus-map.json", "data/coverage.jsonl"]
+results = []
+sandboxes = []
+
+
+def sandbox():
+    d = Path(tempfile.mkdtemp(prefix="coverage-controls-"))
+    sandboxes.append(d)
+    for f in FILES:
+        (d / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / f, d / f)
+    (d / "WCF" / "Chapters").mkdir(parents=True)
+    (d / "reports").mkdir()
+    return d
+
+
+def run(d, *args):
+    return subprocess.run([sys.executable, "-I", str(d / "scripts" / "coverage"), *args],
+                          capture_output=True, text=True)
+
+
+def report(d):
+    r = run(d, "--json")
+    return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+def mapping(d, rows, header="clause_id,lean_name,review_status,ambiguous,deferred"):
+    (d / "data" / "mappings.csv").write_text(header + "\n" + "".join(r + "\n" for r in rows), encoding="utf-8")
+
+
+def tests(d, recs):
+    (d / "reports" / "test-results.jsonl").write_text("".join(json.dumps(x) + "\n" for x in recs), encoding="utf-8")
+
+
+def control(name, ok, detail=""):
+    results.append((name, ok))
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  ({detail})" if detail and not ok else ""))
+
+
+def main():
+    # baseline
+    d = sandbox()
+    rep = report(d)
+    control("baseline: --check passes and no chapter is complete",
+            run(d, "--check").returncode == 0 and rep is not None and rep["complete_chapters"] == [])
+
+    # N1: Lean files never make a chapter complete
+    d = sandbox()
+    for ch in (3, 12):
+        (d / "WCF" / "Chapters" / f"Chapter{ch:02d}.lean").write_text(
+            f"-- test fixture: a Lean file for chapter {ch}\ntheorem fixture{ch} : True := trivial\n", encoding="utf-8")
+    rep = report(d)
+    control("N1 Lean files do not make chapters complete",
+            rep is not None and rep["complete_chapters"] == [] and len(rep["lean_files_in_WCF_Chapters"]) == 2
+            and run(d, "--check").returncode == 0)
+
+    # N2: hand edit detected
+    d = sandbox()
+    p = d / "data" / "coverage.jsonl"
+    lines = p.read_text(encoding="utf-8").splitlines(True)
+    lines[0] = lines[0].replace('"translated": false', '"translated": true', 1)
+    p.write_text("".join(lines), encoding="utf-8")
+    control("N2 hand edit of coverage.jsonl is refused",
+            run(d, "--check").returncode == 1 and run(d).returncode == 1)
+
+    one = "WCF.12.01.a"
+    passing = [{"test": "fixture", "status": "pass", "clause_ids": [one]}]
+
+    # P1: positive control
+    d = sandbox()
+    mapping(d, [f"{one},WCF.Fixture.ch12,approved,false,false"])
+    tests(d, passing)
+    run(d, "--write")
+    rep = report(d)
+    ch12 = next((c for c in rep["chapters"] if c["chapter"] == 12), {}) if rep else {}
+    control("P1 approved, tested chapter 12 is complete (and only it)",
+            rep is not None and rep["complete_chapters"] == [12] and ch12.get("translated") == 1
+            and ch12.get("reviewed") == 1 and ch12.get("machine_tested") == 1)
+
+    # N3: not approved
+    d = sandbox()
+    mapping(d, [f"{one},WCF.Fixture.ch12,draft,false,false"])
+    tests(d, passing)
+    run(d, "--write")
+    rep = report(d)
+    control("N3 unapproved mapping is not complete", rep is not None and rep["complete_chapters"] == [])
+
+    # N4: ambiguous
+    d = sandbox()
+    mapping(d, [f"{one},WCF.Fixture.ch12,approved,true,false"])
+    tests(d, passing)
+    run(d, "--write")
+    rep = report(d)
+    control("N4 ambiguous clause is not complete", rep is not None and rep["complete_chapters"] == [])
+
+    # N5: failing test alongside a passing one
+    d = sandbox()
+    mapping(d, [f"{one},WCF.Fixture.ch12,approved,false,false"])
+    tests(d, passing + [{"test": "fixture2", "status": "fail", "clause_ids": [one]}])
+    run(d, "--write")
+    rep = report(d)
+    control("N5 clause with a failing test is not complete", rep is not None and rep["complete_chapters"] == [])
+
+    # N6: malformed mappings refused
+    d = sandbox()
+    mapping(d, [f"{one},WCF.Fixture.ch12"], header="clause_id,lean_name")
+    r = run(d, "--write")
+    control("N6 mappings.csv without required columns is refused", r.returncode != 0 and "lacks columns" in (r.stdout + r.stderr))
+
+    for d in sandboxes:
+        shutil.rmtree(d, ignore_errors=True)
+    failed = [n for n, ok in results if not ok]
+    print(f"{len(results) - len(failed)} of {len(results)} controls passed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

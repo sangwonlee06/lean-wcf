@@ -1,0 +1,212 @@
+#!/usr/bin/env -S python3 -I
+"""Clause coverage accounting (protocol p.5, "Coverage accounting").
+
+Usage:
+    scripts/coverage            # print clause counts with section and chapter rollups
+    scripts/coverage --json     # the same rollups as JSON (used by tests/coverage_controls)
+    scripts/coverage --write    # regenerate data/coverage.jsonl from its inputs
+    scripts/coverage --check    # fail if data/coverage.jsonl differs from what its inputs give
+
+data/coverage.jsonl is GENERATED: one row per clause of data/clauses.jsonl with
+    id, chapter, section,
+    inventoried, translated, reviewed, machine_tested, ambiguous, deferred,
+    domain, candidate_formal_treatment
+Status flags are derived by this script and never typed by hand:
+    inventoried     the clause is in data/clauses.jsonl
+    translated      data/mappings.csv has a row for the clause with a non-empty lean_name
+    reviewed        data/mappings.csv has a row for the clause with review_status "approved"
+    ambiguous       data/mappings.csv has a row for the clause with ambiguous = true
+    deferred        data/mappings.csv has a row for the clause with deferred = true
+    machine_tested  reports/test-results.jsonl has a record with status "pass" listing the
+                    clause in clause_ids, and no record with status "fail" listing it
+domain and candidate_formal_treatment come from data/corpus-map.json (generated from the
+corpus map on protocol p.5 by scripts/extract_corpus_map.swift).
+
+PROVISIONAL input contract (P4): neither data/mappings.csv nor reports/test-results.jsonl
+exists yet, so every flag except inventoried is false. If either file appears without the
+columns or fields named above, this script fails rather than guess.
+
+Completeness: a chapter (or section) is complete only when every clause in it is
+translated, reviewed and machine_tested, and none is ambiguous or deferred. Lean files are
+never consulted for completeness; the report lists the files under WCF/Chapters for
+information only.
+"""
+import csv
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CLAUSES = ROOT / "data" / "clauses.jsonl"
+CORPUS_MAP = ROOT / "data" / "corpus-map.json"
+MAPPINGS = ROOT / "data" / "mappings.csv"
+TESTS = ROOT / "reports" / "test-results.jsonl"
+OUT = ROOT / "data" / "coverage.jsonl"
+CHAPTER_DIR = ROOT / "WCF" / "Chapters"
+
+FLAGS = ["inventoried", "translated", "reviewed", "machine_tested", "ambiguous", "deferred"]
+MAPPING_COLUMNS = {"clause_id", "lean_name", "review_status", "ambiguous", "deferred"}
+
+
+def fail(msg):
+    raise SystemExit(f"FAIL: {msg}")
+
+
+def read_jsonl(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def boolean(value, where):
+    v = (value or "").strip().lower()
+    if v in ("true", "false"):
+        return v == "true"
+    fail(f"{where}: expected true or false, got {value!r}")
+
+
+def derive():
+    clauses = read_jsonl(CLAUSES)
+    ids = {c["id"] for c in clauses}
+    cmap = json.loads(CORPUS_MAP.read_text(encoding="utf-8"))["rows"]
+
+    def domain_of(ch):
+        rows = [r for r in cmap if r["first"] <= ch <= r["last"]]
+        if len(rows) != 1:
+            fail(f"chapter {ch} is in {len(rows)} corpus-map rows (need exactly 1)")
+        return rows[0]
+
+    translated, reviewed, ambiguous, deferred = set(), set(), set(), set()
+    if MAPPINGS.exists():
+        with MAPPINGS.open(encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            missing = MAPPING_COLUMNS - set(reader.fieldnames or [])
+            if missing:
+                fail(f"data/mappings.csv lacks columns {sorted(missing)}")
+            for n, row in enumerate(reader, 2):
+                cid = row["clause_id"].strip()
+                if cid not in ids:
+                    fail(f"data/mappings.csv line {n}: unknown clause_id {cid!r}")
+                if row["lean_name"].strip():
+                    translated.add(cid)
+                if row["review_status"].strip() == "approved":
+                    reviewed.add(cid)
+                if boolean(row["ambiguous"], f"data/mappings.csv line {n} ambiguous"):
+                    ambiguous.add(cid)
+                if boolean(row["deferred"], f"data/mappings.csv line {n} deferred"):
+                    deferred.add(cid)
+
+    passed, failed = set(), set()
+    if TESTS.exists():
+        for n, rec in enumerate(read_jsonl(TESTS), 1):
+            if "status" not in rec or not isinstance(rec.get("clause_ids"), list):
+                fail(f"reports/test-results.jsonl record {n} needs 'status' and a 'clause_ids' list")
+            for cid in rec["clause_ids"]:
+                if cid not in ids:
+                    fail(f"reports/test-results.jsonl record {n}: unknown clause id {cid!r}")
+                (passed if rec["status"] == "pass" else failed if rec["status"] == "fail" else set()).add(cid)
+
+    rows = []
+    for c in clauses:
+        d = domain_of(c["chapter"])
+        cid = c["id"]
+        rows.append({
+            "id": cid, "chapter": c["chapter"], "section": c["section"],
+            "inventoried": True,
+            "translated": cid in translated,
+            "reviewed": cid in reviewed,
+            "machine_tested": cid in passed and cid not in failed,
+            "ambiguous": cid in ambiguous,
+            "deferred": cid in deferred,
+            "domain": d["domain"],
+            "candidate_formal_treatment": d["candidate_formal_treatment"],
+        })
+    return rows
+
+
+def render(rows):
+    return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+
+
+def complete(group):
+    return all(r["translated"] and r["reviewed"] and r["machine_tested"]
+               and not r["ambiguous"] and not r["deferred"] for r in group)
+
+
+def rollups(rows):
+    def counts(group):
+        return {"clauses": len(group), **{f: sum(r[f] for r in group) for f in FLAGS}, "complete": complete(group)}
+    by_ch, by_sec = defaultdict(list), defaultdict(list)
+    for r in rows:
+        by_ch[r["chapter"]].append(r)
+        by_sec[(r["chapter"], r["section"])].append(r)
+    lean_files = sorted(str(p.relative_to(ROOT)) for p in CHAPTER_DIR.rglob("*.lean")) if CHAPTER_DIR.exists() else []
+    return {
+        "inputs": {"mappings": MAPPINGS.exists(), "test_results": TESTS.exists()},
+        "total": counts(rows),
+        "chapters": [{"chapter": ch, "domain": g[0]["domain"], **counts(g)} for ch, g in sorted(by_ch.items())],
+        "sections": [{"chapter": ch, "section": s, **counts(g)} for (ch, s), g in sorted(by_sec.items())],
+        "complete_chapters": [ch for ch, g in sorted(by_ch.items()) if complete(g)],
+        "lean_files_in_WCF_Chapters": lean_files,
+    }
+
+
+def print_report(rep):
+    head = ["clauses", "inv", "trans", "rev", "tested", "ambig", "defer", "complete"]
+    keys = ["clauses"] + FLAGS + ["complete"]
+
+    def line(label, d, width):
+        vals = [("yes" if d[k] else "no") if k == "complete" else str(d[k]) for k in keys]
+        return f"{label:<{width}} " + " ".join(f"{v:>7}" for v in vals)
+
+    inp = rep["inputs"]
+    print("Coverage accounting (protocol p.5). Flags are derived; see scripts/coverage --help.")
+    print(f"inputs: data/mappings.csv {'present' if inp['mappings'] else 'absent'}; "
+          f"reports/test-results.jsonl {'present' if inp['test_results'] else 'absent'}")
+    print()
+    print("Clause-level totals")
+    print(f"{'':<8} " + " ".join(f"{h:>7}" for h in head))
+    print(line("all", rep["total"], 8))
+    print()
+    print("Chapter rollup")
+    print(f"{'ch':<5} " + " ".join(f"{h:>7}" for h in head) + "  domain")
+    for c in rep["chapters"]:
+        print(line(str(c["chapter"]), c, 5) + "  " + c["domain"])
+    print()
+    print("Section rollup")
+    print(f"{'sec':<6} " + " ".join(f"{h:>7}" for h in head))
+    for s in rep["sections"]:
+        print(line(f"{s['chapter']}.{s['section']}", s, 6))
+    print()
+    print(f"complete chapters: {len(rep['complete_chapters'])} of {len(rep['chapters'])}"
+          + (f" ({', '.join(map(str, rep['complete_chapters']))})" if rep["complete_chapters"] else ""))
+    lf = rep["lean_files_in_WCF_Chapters"]
+    print(f"Lean files under WCF/Chapters: {len(lf)} (information only; never used for completeness)")
+
+
+def main():
+    args = sys.argv[1:]
+    if "--help" in args or "-h" in args:
+        print(__doc__)
+        return
+    rows = derive()
+    text = render(rows)
+    if "--write" in args:
+        OUT.write_text(text, encoding="utf-8")
+        print(f"wrote {OUT.relative_to(ROOT)}: {len(rows)} rows")
+        return
+    current = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+    if "--check" in args:
+        print("OK: data/coverage.jsonl matches its inputs" if current
+              else "FAIL: data/coverage.jsonl differs from what its inputs give (hand edit or stale); rerun scripts/coverage --write")
+        sys.exit(0 if current else 1)
+    if not current:
+        fail("data/coverage.jsonl differs from what its inputs give (hand edit or stale); rerun scripts/coverage --write")
+    rep = rollups(rows)
+    if "--json" in args:
+        print(json.dumps(rep, ensure_ascii=False, indent=1))
+    else:
+        print_report(rep)
+
+
+if __name__ == "__main__":
+    main()

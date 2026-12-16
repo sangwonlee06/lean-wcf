@@ -86,6 +86,24 @@ scripts/segment               # regenerate the clause files
 scripts/check_segments        # verify the segmentation
 ```
 
+## Coverage
+
+`data/coverage.jsonl` has one row per clause, with status flags
+(inventoried, translated, reviewed, machine_tested, ambiguous, deferred) and
+the domain and candidate formal treatment from the corpus map on protocol p.5
+(`data/corpus-map.json`, extracted by `scripts/extract_corpus_map.swift`).
+The file is generated. Its flags are derived from the clause inventory, the
+mappings and the test results, never typed by hand. A chapter counts as
+complete only when every clause in it is translated, reviewed and
+machine-tested, with none ambiguous or deferred; Lean files play no part.
+
+```bash
+scripts/coverage            # counts with section and chapter rollups
+scripts/coverage --write    # regenerate data/coverage.jsonl
+scripts/coverage --check    # fail on hand edits or stale data
+tests/coverage_controls     # positive and negative controls
+```
+
 ## Environment used
 
 - OS: macOS 26.4.1 (build 25E253), Apple silicon (arm64)
